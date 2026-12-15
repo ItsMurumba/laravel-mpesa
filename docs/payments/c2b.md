@@ -51,7 +51,7 @@ Make sure your `config/mpesa.php` file contains the necessary C2B settings:
 
 ```php
 return [
-    'lipaNaMpesaShortcode' => env('MPESA_LIPA_NA_MPESA_SHORTCODE'),
+    'lipaNaMpesaShortcode' => env('LIPA_NA_MPESA_SHORTCODE'),
     'confirmationURL' => env('MPESA_CONFIRMATION_URL'),
     'validationURL' => env('MPESA_VALIDATION_URL'),
     // ... other configuration
@@ -63,7 +63,7 @@ return [
 Add these to your `.env` file:
 
 ```env
-MPESA_LIPA_NA_MPESA_SHORTCODE=174379
+LIPA_NA_MPESA_SHORTCODE=174379
 MPESA_CONFIRMATION_URL=https://your-domain.com/mpesa/c2b/confirmation
 MPESA_VALIDATION_URL=https://your-domain.com/mpesa/c2b/validation
 ```
@@ -72,7 +72,9 @@ MPESA_VALIDATION_URL=https://your-domain.com/mpesa/c2b/validation
 
 ### 1. Register C2B URLs
 
-**Endpoint:** `POST /mpesa/c2b/v1/registerurl`
+**Endpoint:** `POST /mpesa/c2b/v2/registerurl`
+
+Callbacks for URLs registered on v2 contain a masked phone number, such as `2547 ***** 126`, so don't use `MSISDN` to identify a customer. URLs registered on v1 receive a SHA-256 hash of the number instead.
 
 ### 2. Simulate C2B Payment
 
@@ -241,7 +243,7 @@ For testing purposes, use the sandbox environment:
 
 ```php
 // Use sandbox credentials
-MPESA_LIPA_NA_MPESA_SHORTCODE=174379
+LIPA_NA_MPESA_SHORTCODE=174379
 MPESA_CONFIRMATION_URL=https://your-domain.com/mpesa/c2b/confirmation
 MPESA_VALIDATION_URL=https://your-domain.com/mpesa/c2b/validation
 MPESA_BASE_URL=https://sandbox.safaricom.co.ke
@@ -319,7 +321,7 @@ When a customer makes a payment, M-Pesa sends a confirmation to your confirmatio
     "InvoiceNumber": "",
     "OrgAccountBalance": "1000.00",
     "ThirdPartyTransID": "",
-    "MSISDN": "254700000000",
+    "MSISDN": "2547 ***** 126",
     "FirstName": "John",
     "MiddleName": "",
     "LastName": "Doe"
@@ -341,7 +343,7 @@ M-Pesa may also send validation requests to your validation URL:
     "InvoiceNumber": "",
     "OrgAccountBalance": "1000.00",
     "ThirdPartyTransID": "",
-    "MSISDN": "254700000000",
+    "MSISDN": "2547 ***** 126",
     "FirstName": "John",
     "MiddleName": "",
     "LastName": "Doe"
@@ -510,7 +512,6 @@ dd($response);
 
 - [Authorization](../security/authorization.md)
 - [Getting Started](../introduction/getting-started.md)
-- [Configuration](../introduction/configuration.md)
 - [M-Pesa Express](./mpesa-express.md)
-- [B2C Payments](./b2c.md)
+- [B2C Payments](../disbursements/b2c.md)
 - [Transaction Status](../experience/transaction-status.md)
