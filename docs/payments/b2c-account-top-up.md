@@ -185,7 +185,7 @@ $loanTopUp = $mpesa->b2bPayment(
 
 | Parameter | Value | Description |
 |-----------|-------|-------------|
-| `InitiatorName` | From config | M-Pesa API operator username |
+| `Initiator` | From config | M-Pesa API operator username |
 | `SecurityCredential` | Encrypted | Encrypted initiator password |
 | `SenderIdentifierType` | '4' | Type of sender shortcode (fixed) |
 | `RecieverIdentifierType` | '4' | Type of receiver shortcode (fixed) |

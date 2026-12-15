@@ -43,6 +43,13 @@ try {
 
 Credential errors now show up on the first API call, not when the `Mpesa` instance is created.
 
+## B2C and B2B requests
+
+- `b2cPayment()` now calls `/mpesa/b2c/v3/paymentrequest` (1.x used `v1`) and sends an `OriginatorConversationID`. Pass your own as the last argument to make retries safe. See [B2C](/disbursements/b2c#avoiding-double-payments).
+- `b2bPayment()` sends the operator username as `Initiator`, the field Daraja documents, instead of `InitiatorName`.
+
+Method calls don't need to change. Update any `Http::fake()` URLs or assertions that use the old path or field name, and any subclass that overrides `b2cPayment()` so it accepts the new optional argument.
+
 ## Testing with `Http::fake()`
 
 Because requests go through Laravel's HTTP client, you can fake Safaricom in your tests:
