@@ -570,7 +570,7 @@ class B2BPaymentVerificationService
                 transactionId: $payment->transaction_id,
                 identifierType: '4',
                 remarks: 'B2B payment status check',
-                occasion: 'Verification'
+                occassion: 'Verification'
             );
             
             // Process status response

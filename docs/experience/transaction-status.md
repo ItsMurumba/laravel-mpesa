@@ -104,6 +104,14 @@ $response = $mpesa->transactionStatus(
     'Payment verification',
     'Order confirmation'
 );
+
+// Check a payment that timed out, when you don't have a transaction ID
+$response = $mpesa->transactionStatus(
+    transactionId: null,
+    identifierType: 4,
+    remarks: 'Check before retrying',
+    originalConversationId: $payout->reference // the OriginatorConversationID you sent
+);
 ```
 
 ### Behind the Scenes
@@ -130,7 +138,7 @@ $arrayData = [
     'ResultURL' => $this->resultURL,
     'QueueTimeOutURL' => $this->queueTimeOutURL,
     'Remarks' => $remarks,
-    'Occassion' => $occassion,
+    'Occasion' => $occassion,
 ];
 ```
 

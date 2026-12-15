@@ -72,7 +72,9 @@ MPESA_VALIDATION_URL=https://your-domain.com/mpesa/c2b/validation
 
 ### 1. Register C2B URLs
 
-**Endpoint:** `POST /mpesa/c2b/v1/registerurl`
+**Endpoint:** `POST /mpesa/c2b/v2/registerurl`
+
+Callbacks for URLs registered on v2 contain a masked phone number, such as `2547 ***** 126`, so don't use `MSISDN` to identify a customer. URLs registered on v1 receive a SHA-256 hash of the number instead.
 
 ### 2. Simulate C2B Payment
 
@@ -319,7 +321,7 @@ When a customer makes a payment, M-Pesa sends a confirmation to your confirmatio
     "InvoiceNumber": "",
     "OrgAccountBalance": "1000.00",
     "ThirdPartyTransID": "",
-    "MSISDN": "254700000000",
+    "MSISDN": "2547 ***** 126",
     "FirstName": "John",
     "MiddleName": "",
     "LastName": "Doe"
@@ -341,7 +343,7 @@ M-Pesa may also send validation requests to your validation URL:
     "InvoiceNumber": "",
     "OrgAccountBalance": "1000.00",
     "ThirdPartyTransID": "",
-    "MSISDN": "254700000000",
+    "MSISDN": "2547 ***** 126",
     "FirstName": "John",
     "MiddleName": "",
     "LastName": "Doe"

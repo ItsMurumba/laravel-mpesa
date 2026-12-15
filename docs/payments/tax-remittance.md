@@ -425,7 +425,7 @@ class TaxReconciliationService
                     transactionId: $remittance->transaction_id ?? 'N/A',
                     identifierType: '4',
                     remarks: 'Tax remittance status check',
-                    occasion: 'Reconciliation'
+                    occassion: 'Reconciliation'
                 );
                 
                 // Process status response

@@ -596,7 +596,7 @@ class BuyGoodsPaymentVerificationService
                 transactionId: $payment->transaction_id,
                 identifierType: '4',
                 remarks: 'Buy goods payment status check',
-                occasion: 'Verification'
+                occassion: 'Verification'
             );
             
             // Process status response

@@ -590,7 +590,7 @@ class B2CTopUpVerificationService
                 transactionId: $topUp->transaction_id,
                 identifierType: '4',
                 remarks: 'B2C top up status check',
-                occasion: 'Verification'
+                occassion: 'Verification'
             );
             
             // Process status response
