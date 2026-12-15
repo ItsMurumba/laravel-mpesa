@@ -81,7 +81,7 @@ Profiles can be defined in config or stored in the database. [Multi-tenant setup
 
 ## Supported APIs
 
-M-Pesa Express, C2B, B2C, B2B, Paybill, Buy Goods, B2B Express Checkout, Dynamic QR, Tax Remittance, M-Pesa Ratiba, Account Balance, Transaction Status, Reversals, Bill Manager. Method signatures and examples are in the [documentation](https://mpesa.itsmurumba.dev).
+M-Pesa Express, C2B, B2C, Business To Pochi, B2B, Paybill, Buy Goods, B2B Express Checkout, Dynamic QR, Tax Remittance, M-Pesa Ratiba, Lipa na Bonga, B2B Hakikisha, Account Balance, Transaction Status, Reversals, Pull Transactions, Bill Manager. Method signatures and examples are in the [documentation](https://mpesa.itsmurumba.dev).
 
 ## Docs (GitHub Pages)
 

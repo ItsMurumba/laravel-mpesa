@@ -656,7 +656,35 @@ class Mpesa
      */
     public function b2cPayment($commandId, $amount, $phoneNumber, $remarks, $occassion = '', $originatorConversationId = null)
     {
-        $arrayData = [
+        return $this->payCustomer('/mpesa/b2c/v3/paymentrequest', $commandId, $amount, $phoneNumber, $remarks, $occassion, $originatorConversationId);
+    }
+
+    /**
+     * Business To Pochi (B2Pochi):
+     * Pay from an M-Pesa B2C short code to a customer's Pochi La Biashara wallet.
+     *
+     * The response only acknowledges the request. The outcome is sent to `resultURL`.
+     *
+     * @param  int|string  $amount
+     * @param  string  $phoneNumber  Number that owns the Pochi, as 2547XXXXXXXX.
+     * @param  string  $remarks  2 to 100 characters.
+     * @param  string  $occassion  Up to 100 characters.
+     * @param  string|null  $originatorConversationId  Your unique ID for this payment, as in b2cPayment().
+     * @return string
+     */
+    public function b2pochiPayment($amount, $phoneNumber, $remarks, $occassion = '', $originatorConversationId = null)
+    {
+        return $this->payCustomer('/mpesa/b2pochi/v1/paymentrequest', 'BusinessPayToPochi', $amount, $phoneNumber, $remarks, $occassion, $originatorConversationId);
+    }
+
+    /**
+     * Send a business to customer payment. B2C and B2Pochi take the same payload.
+     *
+     * @return string
+     */
+    private function payCustomer($url, $commandId, $amount, $phoneNumber, $remarks, $occassion, $originatorConversationId)
+    {
+        return $this->setHttpResponse($url, 'POST', [
             'OriginatorConversationID' => $originatorConversationId ?? (string) Str::uuid(),
             'InitiatorName' => $this->initiatorUsername,
             'SecurityCredential' => $this->setSecurityCredentials(),
@@ -668,11 +696,91 @@ class Mpesa
             'QueueTimeOutURL' => $this->queueTimeOutURL,
             'ResultURL' => $this->resultURL,
             'Occassion' => $occassion,
-        ];
+        ]);
+    }
 
-        $response = $this->setHttpResponse('/mpesa/b2c/v3/paymentrequest', 'POST', $arrayData);
+    /**
+     * Pull Transactions: register the short code. Needed once, before pullTransactionsQuery().
+     *
+     * @param  string  $nominatedNumber  Safaricom number in the short code's KYC details on the M-Pesa portal.
+     * @param  string|null  $callbackUrl  Defaults to the `callBackURL` config value.
+     * @return string
+     */
+    public function pullTransactionsRegister($nominatedNumber, $callbackUrl = null)
+    {
+        return $this->setHttpResponse('/pulltransactions/v1/register', 'POST', [
+            'ShortCode' => $this->lipaNaMpesaShortcode,
+            'RequestType' => 'Pull',
+            'NominatedNumber' => $nominatedNumber,
+            'CallBackURL' => $callbackUrl ?? $this->callBackURL,
+        ]);
+    }
 
-        return $response;
+    /**
+     * Pull Transactions: list C2B transactions from the last 48 hours, including any whose callbacks were missed.
+     *
+     * @param  string|\Carbon\CarbonInterface  $startDate  Y-m-d H:i:s
+     * @param  string|\Carbon\CarbonInterface  $endDate  Y-m-d H:i:s
+     * @param  int  $offset  Row to start from, e.g. 100 to skip the first 100 transactions.
+     * @return string
+     */
+    public function pullTransactionsQuery($startDate, $endDate, $offset = 0)
+    {
+        return $this->setHttpResponse('/pulltransactions/v1/query', 'POST', [
+            'ShortCode' => $this->lipaNaMpesaShortcode,
+            'StartDate' => (string) $startDate,
+            'EndDate' => (string) $endDate,
+            'OffSetValue' => (string) $offset,
+        ]);
+    }
+
+    /**
+     * B2B Hakikisha: look up the name and tariff of a paybill or till, e.g. to confirm who you are about to pay.
+     *
+     * @param  string  $shortcode
+     * @param  string  $identifierType  '4' for a paybill, '2' for a till.
+     * @return string
+     */
+    public function queryOrganizationInfo($shortcode, $identifierType = '4')
+    {
+        return $this->setHttpResponse('/sfcverify/v1/query/info', 'POST', [
+            'IdentifierType' => $identifierType,
+            'Identifier' => $shortcode,
+        ]);
+    }
+
+    /**
+     * Lipa na Bonga: get the Bonga points conversion for an amount.
+     *
+     * @param  int|string  $amount
+     * @return string
+     */
+    public function lipaNaBongaCalculate($amount)
+    {
+        return $this->setHttpResponse('/lipa/na/bonga/v2/api/v2/calculator/amount', 'POST', [
+            'amount' => (string) $amount,
+            'shortcode' => $this->lipaNaMpesaShortcode,
+        ]);
+    }
+
+    /**
+     * Lipa na Bonga: ask a customer to pay with Bonga points. They approve it with a PIN prompt on their phone.
+     *
+     * @param  int|string  $amount  Amount in KES, not points.
+     * @param  string  $phoneNumber  Customer's number, as 2547XXXXXXXX.
+     * @param  string  $accountNumber  Account reference for the payment.
+     * @param  string|null  $callbackUrl  Defaults to the `callBackURL` config value.
+     * @return string
+     */
+    public function lipaNaBongaPayment($amount, $phoneNumber, $accountNumber, $callbackUrl = null)
+    {
+        return $this->setHttpResponse('/lipa/na/bonga/v2/api/v1/merchant-redemptions/initiate', 'POST', [
+            'MerchantCode' => $this->lipaNaMpesaShortcode,
+            'AccountNumber' => $accountNumber,
+            'Msisdn' => $phoneNumber,
+            'Amount' => (string) $amount,
+            'CallBackURL' => $callbackUrl ?? $this->callBackURL,
+        ]);
     }
 
     /**
