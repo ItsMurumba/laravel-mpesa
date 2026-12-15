@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Illuminate\Http\Client\ConnectionException;
 use Itsmurumba\Mpesa\Exceptions\IsNullException;
@@ -649,11 +650,14 @@ class Mpesa
      * @param [type] $phoneNumber
      * @param [type] $remarks
      * @param  string  $occassion
+     * @param  string|null  $originatorConversationId Your unique ID for this payment, which guards against paying twice.
+     *                                                Store it before sending and reuse it when retrying. A UUID is generated when omitted.
      * @return string
      */
-    public function b2cPayment($commandId, $amount, $phoneNumber, $remarks, $occassion = '')
+    public function b2cPayment($commandId, $amount, $phoneNumber, $remarks, $occassion = '', $originatorConversationId = null)
     {
         $arrayData = [
+            'OriginatorConversationID' => $originatorConversationId ?? (string) Str::uuid(),
             'InitiatorName' => $this->initiatorUsername,
             'SecurityCredential' => $this->setSecurityCredentials(),
             'CommandID' => $commandId,
@@ -666,7 +670,7 @@ class Mpesa
             'Occassion' => $occassion,
         ];
 
-        $response = $this->setHttpResponse('/mpesa/b2c/v1/paymentrequest', 'POST', $arrayData);
+        $response = $this->setHttpResponse('/mpesa/b2c/v3/paymentrequest', 'POST', $arrayData);
 
         return $response;
     }
@@ -776,7 +780,7 @@ class Mpesa
     public function b2bPayment($commandId, $amount, $receiverShortcode, $accountReference, $remarks)
     {
         $arrayData = [
-            'InitiatorName' => $this->initiatorUsername,
+            'Initiator' => $this->initiatorUsername,
             'SecurityCredential' => $this->setSecurityCredentials(),
             'CommandID' => $commandId,
             'SenderIdentifierType' => '4',

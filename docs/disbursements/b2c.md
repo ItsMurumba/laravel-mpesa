@@ -77,7 +77,7 @@ The package automatically handles security credential encryption using the appro
 
 ### B2C Payment Request
 
-**Endpoint:** `POST /mpesa/b2c/v1/paymentrequest`
+**Endpoint:** `POST /mpesa/b2c/v3/paymentrequest`
 
 ## Implementation
 
@@ -108,6 +108,22 @@ $response = $mpesa->b2cPayment(
 );
 ```
 
+### Avoiding Double Payments
+
+Daraja uses `OriginatorConversationID` to avoid paying the same request twice. Pass your own ID, save it before sending, and use the same one if you retry after a timeout:
+
+```php
+$response = $mpesa->b2cPayment(
+    commandId: 'BusinessPayment',
+    amount: 500,
+    phoneNumber: '254700000000',
+    remarks: 'Refund',
+    originatorConversationId: $payout->reference // unique per payout
+);
+```
+
+If you leave it out, the package generates a new UUID on every call, so a retry counts as a new payment.
+
 ### Behind the Scenes
 
 When you call `b2cPayment()`, the package automatically:
@@ -122,6 +138,7 @@ When you call `b2cPayment()`, the package automatically:
 ```php
 // This is handled automatically by the package
 $arrayData = [
+    'OriginatorConversationID' => $originatorConversationId ?? (string) Str::uuid(),
     'InitiatorName' => $this->initiatorUsername,
     'SecurityCredential' => $this->setSecurityCredentials(),
     'CommandID' => $commandId,
