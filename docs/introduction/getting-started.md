@@ -30,9 +30,11 @@ This guide will walk you through the complete setup process, from installation t
 - **Dynamic QR Code**: QR code generation for payments
 - **Tax Remittance**: KRA tax payments
 - **M-Pesa Ratiba (Standing Orders)**: Recurring payments
+- **Lipa na Bonga**: Payments with Bonga points
 
 ### Disbursement APIs
 - **B2C Disbursements**: Bulk payments to customers
+- **Business to Pochi**: Payments to Pochi La Biashara wallets
 
 
 ### Experience APIs
@@ -41,6 +43,8 @@ This guide will walk you through the complete setup process, from installation t
 - **Account Balance**: Balance inquiries
 - **Transaction Status**: Query transaction status
 - **Reversals**: Reverse failed transactions
+- **B2B Hakikisha**: Look up a paybill or till's name before paying it
+- **Pull Transactions**: Recover C2B payments whose callbacks were missed
 
 ## Prerequisites
 

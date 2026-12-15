@@ -50,6 +50,7 @@ export default defineConfig({
                     {text: 'Business Buy Goods', link: '/payments/buy-goods'},
                     {text: 'Customer to Business', link: '/payments/c2b'},
                     {text: 'Dynamic QR', link: '/payments/dynamic-qr'},
+                    {text: 'Lipa na Bonga', link: '/payments/lipa-na-bonga'},
                     {text: 'Mpesa Express', link: '/payments/mpesa-express'},
                     {text: 'Mpesa Ratiba', link: '/payments/mpesa-ratiba'},
                     {text: 'Tax Remittance', link: '/payments/tax-remittance'},
@@ -60,6 +61,7 @@ export default defineConfig({
                 collapsed: true,
                 items: [
                     {text: 'Business to Customer', link: '/disbursements/b2c'},
+                    {text: 'Business to Pochi', link: '/disbursements/b2pochi'},
                 ]
             },
             {
@@ -67,7 +69,9 @@ export default defineConfig({
                 collapsed: true,
                 items: [
                     {text: 'Account Balance', link: '/experience/account-balance'},
+                    {text: 'B2B Hakikisha', link: '/experience/b2b-hakikisha'},
                     {text: 'Bill Manager', link: '/experience/bill-manager'},
+                    {text: 'Pull Transactions', link: '/experience/pull-transactions'},
                     {text: 'Transaction Status', link: '/experience/transaction-status'},
                     {text: 'Reversals', link: '/experience/reversals'},
                 ]

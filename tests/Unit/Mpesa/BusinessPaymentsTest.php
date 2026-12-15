@@ -68,3 +68,21 @@ it('checks a transaction by its originator conversation ID', function () {
         ->toHaveKey('OriginalConversationID', 'payout-42')
         ->not->toHaveKey('TransactionID');
 });
+
+it('pays a pochi with the b2c payload', function () {
+    businessMpesa()->b2pochiPayment(100, '254700000000', 'Stock', 'March', 'payout-42');
+
+    $request = darajaRequests()[0];
+    expect($request->method())->toBe('POST');
+    expect($request->url())->toBe('https://example.test/mpesa/b2pochi/v1/paymentrequest');
+    expect($request->data())->toMatchArray([
+        'OriginatorConversationID' => 'payout-42',
+        'InitiatorName' => 'tenant-operator',
+        'SecurityCredential' => 'pre-encrypted-credential',
+        'CommandID' => 'BusinessPayToPochi',
+        'Amount' => 100,
+        'PartyB' => '254700000000',
+        'Remarks' => 'Stock',
+        'Occassion' => 'March',
+    ]);
+});
