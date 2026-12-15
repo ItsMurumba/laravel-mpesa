@@ -48,7 +48,13 @@ Credential errors now show up on the first API call, not when the `Mpesa` instan
 - `b2cPayment()` now calls `/mpesa/b2c/v3/paymentrequest` (1.x used `v1`) and sends an `OriginatorConversationID`. Pass your own as the last argument to make retries safe. See [B2C](/disbursements/b2c#avoiding-double-payments).
 - `b2bPayment()` sends the operator username as `Initiator`, the field Daraja documents, instead of `InitiatorName`.
 
-Method calls don't need to change. Update any `Http::fake()` URLs or assertions that use the old path or field name, and any subclass that overrides `b2cPayment()` so it accepts the new optional argument.
+## Reversals, C2B and transaction status
+
+- `reversals()` sends `RecieverIdentifierType`, as Daraja spells it. Pass `'11'` as the receiver type and your shortcode as the receiver party.
+- `c2bRegisterURLs()` registers on `/mpesa/c2b/v2/registerurl`. Callbacks then contain a masked phone number instead of v1's SHA-256 hash. If your code compares hashed numbers, change it before registering again.
+- `transactionStatus()` sends `Occasion` instead of `Occassion`, and can look up a transaction by `originalConversationId`. See [Transaction Status](/experience/transaction-status).
+
+Other method calls don't need to change. Update any `Http::fake()` URLs or assertions that use the old path or field name, and any subclass that overrides `b2cPayment()` or `transactionStatus()` so it accepts the new optional argument.
 
 ## Testing with `Http::fake()`
 

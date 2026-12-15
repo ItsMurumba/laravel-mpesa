@@ -36,3 +36,35 @@ it('generates a different originator conversation ID for each b2c payment when n
     [$first, $second] = array_map(fn ($request) => $request->data()['OriginatorConversationID'] ?? null, darajaRequests());
     expect($first)->not->toBeEmpty()->not->toBe($second);
 });
+
+it('sends reversals with the receiver type under the name Daraja uses', function () {
+    businessMpesa()->reversals('QKA1B2C3D4', 100, '600000', '11', 'Refund');
+
+    expect(darajaRequests()[0]->data())
+        ->toHaveKey('RecieverIdentifierType', '11')
+        ->not->toHaveKey('ReceiverIdentifierType');
+});
+
+it('registers c2b URLs on v2', function () {
+    businessMpesa()->c2bRegisterURLs();
+
+    expect(darajaRequests()[0]->url())->toBe('https://example.test/mpesa/c2b/v2/registerurl');
+});
+
+it('checks a transaction by its M-Pesa transaction ID', function () {
+    businessMpesa()->transactionStatus('QKA1B2C3D4', '4', 'Check', 'Audit');
+
+    expect(darajaRequests()[0]->data())
+        ->toHaveKey('TransactionID', 'QKA1B2C3D4')
+        ->toHaveKey('Occasion', 'Audit')
+        ->not->toHaveKey('Occassion')
+        ->not->toHaveKey('OriginalConversationID');
+});
+
+it('checks a transaction by its originator conversation ID', function () {
+    businessMpesa()->transactionStatus(null, '4', 'Check', originalConversationId: 'payout-42');
+
+    expect(darajaRequests()[0]->data())
+        ->toHaveKey('OriginalConversationID', 'payout-42')
+        ->not->toHaveKey('TransactionID');
+});

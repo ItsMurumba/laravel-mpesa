@@ -601,7 +601,7 @@ class B2BExpressCheckoutVerificationService
                 transactionId: $payment->transaction_id,
                 identifierType: '4',
                 remarks: 'B2B Express Checkout status check',
-                occasion: 'Verification'
+                occassion: 'Verification'
             );
             
             // Process status response

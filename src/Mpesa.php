@@ -612,7 +612,7 @@ class Mpesa
             'ValidationURL' => $this->validationURL,
         ];
 
-        $response = $this->setHttpResponse('/mpesa/c2b/v1/registerurl', 'POST', $arrayData);
+        $response = $this->setHttpResponse('/mpesa/c2b/v2/registerurl', 'POST', $arrayData);
 
         return $response;
     }
@@ -679,26 +679,28 @@ class Mpesa
      * Transaction Status:
      * Check the status of a transaction
      *
-     * @param [type] $commandId
-     * @param [type] $transactionId
+     * @param  string|null  $transactionId M-Pesa transaction ID. Pass null to look the transaction up by $originalConversationId.
      * @param [type] $identifierType
      * @param [type] $remarks
      * @param  string  $occassion
+     * @param  string|null  $originalConversationId OriginatorConversationID of the original request, e.g. to check a payment that timed out before retrying it.
      * @return string
      */
-    public function transactionStatus($transactionId, $identifierType, $remarks, $occassion = '')
+    public function transactionStatus($transactionId, $identifierType, $remarks, $occassion = '', $originalConversationId = null)
     {
-        $arrayData = [
+        $arrayData = array_filter([
+            'TransactionID' => $transactionId,
+            'OriginalConversationID' => $originalConversationId,
+        ]) + [
             'Initiator' => $this->initiatorUsername,
             'SecurityCredential' => $this->setSecurityCredentials(),
             'CommandID' => 'TransactionStatusQuery',
-            'TransactionID' => $transactionId,
             'PartyA' => $this->lipaNaMpesaShortcode,
             'IdentifierType' => $identifierType,
             'ResultURL' => $this->resultURL,
             'QueueTimeOutURL' => $this->queueTimeOutURL,
             'Remarks' => $remarks,
-            'Occassion' => $occassion,
+            'Occasion' => $occassion,
         ];
 
         $response = $this->setHttpResponse('/mpesa/transactionstatus/v1/query', 'POST', $arrayData);
@@ -738,8 +740,8 @@ class Mpesa
      *
      * @param [type] $transactionId
      * @param [type] $amount
-     * @param [type] $receiverParty
-     * @param [type] $receiverIdentifierType
+     * @param  string  $receiverParty Your short code that received the payment.
+     * @param  string  $receiverIdentifierType '11', the only value Daraja documents for reversals.
      * @param [type] $remarks
      * @param  string  $occasion
      * @return string
@@ -753,7 +755,8 @@ class Mpesa
             'TransactionID' => $transactionId,
             'Amount' => $amount,
             'ReceiverParty' => $receiverParty,
-            'ReceiverIdentifierType' => $receiverIdentifierType,
+            // Daraja spells it "Reciever".
+            'RecieverIdentifierType' => $receiverIdentifierType,
             'ResultURL' => $this->resultURL,
             'QueueTimeOutURL' => $this->queueTimeOutURL,
             'Remarks' => $remarks,
