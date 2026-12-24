@@ -37,8 +37,9 @@ When `use_database` is enabled:
 - If not found (or table missing), the package falls back to **config-based profiles**
 - Root keys in `config/mpesa.php` act as defaults for missing fields, including database columns left empty
 - A database error (for example, the connection is down) is thrown, never treated as "not found", so a request can't go out with another profile's credentials
-- A profile name that isn't in the database or config throws `MpesaException`, unless the call passes its own overrides (`Mpesa::for('tenant-id', [...])`)
+- A profile name that isn't in the database or config, including one set as `default_profile`, throws `MpesaException`, unless the call passes its own overrides (`Mpesa::for('tenant-id', [...])`)
 - A profile that sets its own initiator without a `securityCredential` doesn't inherit the root one; its `initiatorPassword` is encrypted instead
+- A profile that changes `lipaNaMpesaShortcode`, or sets the transaction type to `CustomerPayBillOnline`, doesn't inherit the root `lipaNaMpesaTillNumber`; set the till on the profile if it needs one
 
 #### Storing secrets
 

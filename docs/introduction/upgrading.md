@@ -8,7 +8,7 @@ composer require itsmurumba/laravel-mpesa:^2.0
 
 ## Requirements
 
-- PHP 8.2 or later
+- PHP 8.2 or later (Laravel 13 needs PHP 8.3 or later)
 - Laravel 11, 12 or 13
 
 On an older version, stay on 1.x (`^1.0`).
@@ -20,9 +20,11 @@ In 1.x, a 4xx or 5xx response from Daraja threw a Guzzle `ClientException` or `S
 ```php
 $response = json_decode(Mpesa::expressPayment($amount, $phone, $reference, $description));
 
-if (isset($response->errorCode)) {
+if (! is_object($response)) {
+    // Empty or non-JSON body, e.g. a gateway error: the payment's status is unknown
+} elseif (isset($response->errorCode)) {
     // Daraja rejected the request: $response->errorMessage
-} elseif ($response->ResponseCode !== '0') {
+} elseif (($response->ResponseCode ?? null) !== '0') {
     // Accepted by the API but not processed: $response->ResponseDescription
 }
 ```
@@ -75,7 +77,7 @@ If you extend `Mpesa`, note that the protected `$client` property and the privat
 
 - Buy Goods tills for M-Pesa Express: `lipaNaMpesaTransactionType` and `lipaNaMpesaTillNumber`. See [M-Pesa Express](/payments/mpesa-express).
 - A pre-encrypted `securityCredential` can be used in place of encrypting `initiatorPassword`. See [Authorization](/security/authorization).
-- Multiple M-Pesa profiles, from config or the database (secrets can be stored encrypted), and per-call overrides through `Mpesa::for()`. A profile name that isn't defined throws `MpesaException` rather than falling back to the default credentials, unless the call passes its own overrides. See [Multi-tenant / Profiles](/introduction/multi-tenant).
+- Multiple M-Pesa profiles, from config or the database (secrets can be stored encrypted), and per-call overrides through `Mpesa::for()`. A profile name that isn't defined throws `MpesaException` rather than falling back to the default credentials (this includes `MPESA_DEFAULT_PROFILE`), unless the call passes its own overrides. See [Multi-tenant / Profiles](/introduction/multi-tenant).
 - [Pull Transactions](/experience/pull-transactions): `pullTransactionsRegister()` and `pullTransactionsQuery()` recover C2B payments whose callbacks you missed.
 - [Business to Pochi](/disbursements/b2pochi): `b2pochiPayment()` pays a Pochi La Biashara wallet.
 - [B2B Hakikisha](/experience/b2b-hakikisha): `queryOrganizationInfo()` looks up the name of a paybill or till.

@@ -6,7 +6,7 @@ Laravel package for the Safaricom M-Pesa Daraja API. Supports C2B, B2C, B2B, M-P
 
 ## Requirements
 
-- PHP 8.2+
+- PHP 8.2+ (Laravel 13 needs PHP 8.3+)
 - Laravel 11, 12 or 13 (tested on 12 and 13)
 
 On an older Laravel or PHP version, use 1.x (`composer require itsmurumba/laravel-mpesa:^1.0`). Upgrading from 1.x? See the [upgrade guide](https://mpesa.itsmurumba.dev/introduction/upgrading).

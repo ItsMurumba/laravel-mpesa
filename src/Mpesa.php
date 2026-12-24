@@ -154,13 +154,14 @@ class Mpesa
      * Resolution order: root config as defaults, then the database profile (if enabled and
      * found) or else the config profile, then overrides. Empty database fields keep the root
      * value. A layer that changes the initiator without its own `securityCredential` drops
-     * the inherited one, so the new initiator's password is encrypted instead.
+     * the inherited one, so the new initiator's password is encrypted instead. Likewise, a layer
+     * that changes the STK shortcode or switches to paybill drops an inherited till number.
      *
      * @param  string|null  $profile  Profile name, or null for default.
      * @param  array  $overrides  Optional key-value overrides applied last.
      * @return array
      *
-     * @throws MpesaException When a named profile other than the default is not found and no overrides are given.
+     * @throws MpesaException When a profile other than `default` is not found and no overrides are given.
      */
     protected function resolveConfig($profile = null, array $overrides = [])
     {
@@ -170,8 +171,7 @@ class Mpesa
         unset($resolved['profiles'], $resolved['default_profile'], $resolved['use_database']);
 
         $useDatabase = filter_var($root['use_database'] ?? false, FILTER_VALIDATE_BOOLEAN);
-        $defaultProfile = $root['default_profile'] ?? 'default';
-        $profileName = $profile ?: $defaultProfile;
+        $profileName = $profile ?: (($root['default_profile'] ?? null) ?: 'default');
 
         $layer = $useDatabase ? $this->resolveFromDatabase($profileName) : null;
 
@@ -179,7 +179,7 @@ class Mpesa
             $layer = $root['profiles'][$profileName];
         }
 
-        if (! $layer && empty($overrides) && $profileName !== $defaultProfile) {
+        if (! $layer && empty($overrides) && $profileName !== 'default') {
             throw new MpesaException("M-Pesa profile [{$profileName}] was not found.");
         }
 
@@ -203,6 +203,15 @@ class Mpesa
 
         if ($changesInitiator && ! array_key_exists('securityCredential', $values)) {
             $resolved['securityCredential'] = null;
+        }
+
+        $changesShortcode = array_key_exists('lipaNaMpesaShortcode', $values)
+            && (string) $values['lipaNaMpesaShortcode'] !== (string) ($resolved['lipaNaMpesaShortcode'] ?? '');
+        $usesPaybill = ($values['lipaNaMpesaTransactionType'] ?? null) === 'CustomerPayBillOnline';
+
+        // An inherited till would be sent as PartyB and receive this merchant's money.
+        if ($changesShortcode || $usesPaybill) {
+            $resolved['lipaNaMpesaTillNumber'] = null;
         }
 
         return array_merge($resolved, $values);
