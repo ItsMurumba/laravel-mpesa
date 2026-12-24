@@ -56,5 +56,36 @@ describe('Profiles (multi-tenant)', function () {
 
         expect(darajaRequests()[0]->data()['BusinessShortCode'])->toBe('654321');
     });
+
+    it('refuses a configured default profile that does not exist', function () {
+        config()->set('mpesa.default_profile', 'tenant_a');
+
+        expect(fn () => (new MpesaManager())->defaultInstance())
+            ->toThrow(MpesaException::class, 'M-Pesa profile [tenant_a] was not found.');
+    });
+
+    it('uses the root config when the default profile is set but empty', function () {
+        config()->set('mpesa.default_profile', '');
+        config()->set('mpesa.profiles', []);
+
+        (new MpesaManager())->expressPayment(10, '254700000000');
+
+        expect(darajaRequests()[0]->data()['BusinessShortCode'])->toBe('654321');
+    });
+
+    it('only inherits the root till when the profile keeps the same shortcode and is not a paybill', function (array $profile, string $partyB) {
+        config()->set('mpesa.lipaNaMpesaTransactionType', 'CustomerBuyGoodsOnline');
+        config()->set('mpesa.lipaNaMpesaTillNumber', '5566778');
+        config()->set('mpesa.profiles.tenant_b', $profile);
+
+        (new MpesaManager())->for('tenant_b')->expressPayment(10, '254700000000');
+
+        expect(darajaRequests()[0]->data()['PartyB'])->toBe($partyB);
+    })->with([
+        'other shortcode' => [['lipaNaMpesaShortcode' => '222222'], '222222'],
+        'paybill' => [['lipaNaMpesaTransactionType' => 'CustomerPayBillOnline'], '654321'],
+        'other shortcode with its own till' => [['lipaNaMpesaShortcode' => '222222', 'lipaNaMpesaTillNumber' => '999'], '999'],
+        'same shortcode' => [['lipaNaMpesaShortcode' => '654321'], '5566778'],
+    ]);
 });
 

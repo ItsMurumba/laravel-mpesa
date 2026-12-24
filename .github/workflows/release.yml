@@ -7,10 +7,11 @@ on:
 permissions:
   contents: write
 
-# One release at a time, so two merges can't pick the same version: a second run waits for the first.
+# One release at a time, so two merges can't pick the same version: later runs queue in order.
 concurrency:
   group: release
   cancel-in-progress: false
+  queue: max
 
 jobs:
   release:
