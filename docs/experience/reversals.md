@@ -51,8 +51,8 @@ $mpesa = new Mpesa();
 $response = $mpesa->reversals(
     transactionId: 'QK123456789',
     amount: 100,
-    receiverParty: '254700000000',
-    receiverIdentifierType: '1', // 1=MSISDN, 2=Till Number, 4=Shortcode
+    receiverParty: '600000',
+    receiverIdentifierType: '11', // always 11 for reversals
     remarks: 'Customer requested reversal',
     occasion: 'Customer complaint'
 );
@@ -70,8 +70,8 @@ try {
     $response = $mpesa->reversals(
         transactionId: 'QK123456789',
         amount: 100,
-        receiverParty: '254700000000',
-        receiverIdentifierType: '1',
+        receiverParty: '600000',
+        receiverIdentifierType: '11',
         remarks: 'Incorrect amount charged',
         occasion: 'System error correction'
     );
@@ -103,8 +103,8 @@ try {
 |-----------|------|----------|-------------|
 | `transactionId` | string | Yes | The original transaction ID to reverse |
 | `amount` | integer | Yes | The amount to reverse (must match original transaction) |
-| `receiverParty` | string | Yes | The party receiving the reversal (phone number, till, or shortcode) |
-| `receiverIdentifierType` | string | Yes | Type of receiver: 1=MSISDN, 2=Till Number, 4=Shortcode |
+| `receiverParty` | string | Yes | Your shortcode that received the original payment |
+| `receiverIdentifierType` | string | Yes | Use `11`, the only value Daraja documents for reversals |
 | `remarks` | string | Yes | Reason for the reversal |
 | `occasion` | string | No | Additional context for the reversal |
 
@@ -193,8 +193,8 @@ class RefundService
             $response = $mpesa->reversals(
                 transactionId: $order->mpesa_transaction_id,
                 amount: $order->amount,
-                receiverParty: $order->customer_phone,
-                receiverIdentifierType: '1',
+                receiverParty: config('mpesa.lipaNaMpesaShortcode'),
+                receiverIdentifierType: '11',
                 remarks: "Refund for order #{$order->id}: {$reason}",
                 occasion: 'Customer refund'
             );
@@ -230,8 +230,8 @@ class TransactionCorrectionService
         $reversalResponse = $mpesa->reversals(
             transactionId: $originalTransactionId,
             amount: $correctedAmount,
-            receiverParty: '254700000000', // Customer phone
-            receiverIdentifierType: '1',
+            receiverParty: '600000', // Your shortcode
+            receiverIdentifierType: '11',
             remarks: "Correction: {$reason}",
             occasion: 'System correction'
         );
@@ -299,7 +299,7 @@ public function processReversalWithRateLimit($transactionId, $amount, $receiverP
     
     $rateLimiter->hit($key, 3600); // 1 hour window
     
-    return $this->mpesa->reversals($transactionId, $amount, $receiverParty, '1', 'Rate limited reversal');
+    return $this->mpesa->reversals($transactionId, $amount, $receiverParty, '11', 'Rate limited reversal');
 }
 ```
 
@@ -410,8 +410,8 @@ public function test_reversal_request()
     $response = $mpesa->reversals(
         'QK123456789',
         100,
-        '254700000000',
-        '1',
+        '600000',
+        '11',
         'Test reversal',
         'Testing'
     );
@@ -435,8 +435,8 @@ public function test_reversal_with_real_transaction()
     $reversalResponse = $mpesa->reversals(
         $paymentResponse['TransactionID'],
         100,
-        '254700000000',
-        '1',
+        '600000',
+        '11',
         'Integration test reversal'
     );
     
